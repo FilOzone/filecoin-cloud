@@ -142,8 +142,8 @@ export const faqs: Array<Question> = [
       <>
         <ul>
           <li>
-            <strong>Warm storage pricing</strong> begins at $2.50 per TiB/month
-            per copy (minimum two copies).
+            <strong>Warm storage pricing</strong> is $5 per TiB/month, which
+            includes two copies on independent storage providers.
           </li>
           <li>
             <strong>Optional retrieval via Filecoin Beam</strong> starts at

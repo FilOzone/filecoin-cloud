@@ -32,15 +32,14 @@ export function PricingCard() {
 
         <div className="space-y-3">
           <div>
-            <del className="text-4xl text-zinc-500">$5</del>{' '}
-            <span className="text-4xl font-medium">$2.5</span>{' '}
+            <span className="text-4xl font-medium">$5</span>{' '}
             <span className="font-medium text-(--color-paragraph-text)">
-              USDFC /TiB/month per copy
+              USDFC /TiB/month
             </span>
           </div>
 
           <p className="text-(--color-paragraph-text)">
-            Minimum of 2 copies stored using Filecoin Synapse SDK
+            Includes 2 copies on independent storage providers
           </p>
         </div>
       </div>
