@@ -5,8 +5,7 @@ import {
   WalletIcon,
 } from '@phosphor-icons/react/dist/ssr'
 
-import { USD_PER_TIB_MONTH_PER_COPY } from '../constants/migration'
-import { formatUsd } from '../utils/estimate-cost'
+import { formatUsd, USD_STORAGE_PER_TIB_MONTH } from '../utils/estimate-cost'
 
 export const reasons = [
   {
@@ -17,7 +16,7 @@ export const reasons = [
   },
   {
     title: 'A fraction of pinning-service pricing',
-    description: `${formatUsd(USD_PER_TIB_MONTH_PER_COPY)} per TiB per month per copy, two copies by default. You pay storage providers directly, streamed per epoch, with no plan tiers and no minimum commitment.`,
+    description: `${formatUsd(USD_STORAGE_PER_TIB_MONTH)} per TiB per month, two copies included. You pay storage providers directly, streamed per epoch, with no plan tiers and no minimum commitment.`,
     icon: CurrencyDollarIcon,
   },
   {

@@ -13,7 +13,6 @@ import {
   COPIES,
   PLAUSIBLE_EVENTS,
   USD_FLAT_PER_DATA_SET_MONTH,
-  USD_PER_TIB_MONTH_PER_COPY,
 } from '../constants/migration'
 import {
   type CostEstimate,
@@ -21,6 +20,7 @@ import {
   formatUsd,
   formatUsdRate,
   toTebibytes,
+  USD_STORAGE_PER_TIB_MONTH,
   type VolumeUnit,
 } from '../utils/estimate-cost'
 
@@ -156,13 +156,13 @@ export function CostEstimator() {
       {estimate && <EstimateBreakdown estimate={estimate} />}
 
       <p className="text-(--color-paragraph-text) text-sm/relaxed">
-        Based on {formatUsd(USD_PER_TIB_MONTH_PER_COPY)} per TiB per month per
-        copy, plus a flat {formatUsdRate(USD_FLAT_PER_DATA_SET_MONTH)} per data
-        set per month, across {COPIES} copies. Gas is separate, so you also need
-        a small amount of FIL. A deposit funds a rate rather than a term:
-        storing more data later spends the balance faster and moves your
-        funded-until date earlier. The exact deposit is shown before you approve
-        it.
+        Based on {formatUsd(USD_STORAGE_PER_TIB_MONTH)} per TiB per month for{' '}
+        {COPIES} copies, plus a flat{' '}
+        {formatUsdRate(USD_FLAT_PER_DATA_SET_MONTH)} per copy per month. Gas is
+        separate, so you also need a small amount of FIL. A deposit funds a rate
+        rather than a term: storing more data later spends the balance faster
+        and moves your funded-until date earlier. The exact deposit is shown
+        before you approve it.
       </p>
     </div>
   )
