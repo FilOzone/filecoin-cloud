@@ -4,16 +4,35 @@ on:
   schedule:
     - cron: "0 2 * * 0"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/link-checker.yml'
+      - '.github/scripts/link-report*.cjs'
+      - '.github/scripts/lychee-results*.cjs'
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - run: node --test .github/scripts/{lychee-results,link-report}.test.cjs
+
   linkChecker:
+    if: github.event_name != 'pull_request'
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
       issues: write
+    concurrency:
+      group: link-checker-report-${{ github.ref }}
+      cancel-in-progress: false
 
     env:
       BASE_URL: https://filecoin.cloud
+      SCAN_EXTENSIONS: md,ts,tsx
 
     steps:
       - name: Check out code
@@ -35,17 +54,30 @@ jobs:
             --exclude '^https://api\.(calibration\.)?node\.glif\.io(/rpc/v1)?/?$'
             --verbose
             --no-progress
-            "src/**/*.md"
-            "src/**/*.tsx"
-            "src/**/*.ts"
-          format: markdown
-          output: ./lychee-report.md
+            --extensions ${{ env.SCAN_EXTENSIONS }} src
+          format: json
+          output: ./lychee-report.json
           fail: false
 
-      - name: Create Issue on Link Check Failure
-        if: steps.lychee.outputs.exit_code != 0
-        uses: peter-evans/create-issue-from-file@v6
+      # Unknown and unsupported URLs have counts but no individual rows in Lychee JSON.
+      - name: Collect input URLs to distinguish removals from unverified links
+        run: lychee --dump --base-url "$BASE_URL" --extensions "$SCAN_EXTENSIONS" src --output lychee-inputs.txt
+
+      - name: Save full link check results
+        uses: actions/upload-artifact@v7
+        id: artifact
         with:
-          title: Link Checker Report
-          content-filepath: ./lychee-report.md
-          labels: broken-links
+          name: lychee-report-${{ github.run_attempt }}
+          path: lychee-report.json
+          if-no-files-found: error
+
+      - name: Update the recurring report
+        uses: actions/github-script@v9
+        env:
+          SCAN_EXIT_CODE: ${{ steps.lychee.outputs.exit_code }}
+          REPORT_ARTIFACT_URL: ${{ steps.artifact.outputs.artifact-url }}
+          PUBLISH_REPORT: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        with:
+          script: |
+            const { publishReport } = require('./.github/scripts/link-report.cjs')
+            await publishReport({ github, context, core })
